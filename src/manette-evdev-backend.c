@@ -348,12 +348,13 @@ on_evdev_event (ManetteEvdevBackend *self,
 
       break;
     default:
+      guint axis_index = self->abs_map[evdev_event->code];
       double value =
-        centered_absolute_value (&self->abs_info[self->abs_map[evdev_event->code]],
+        centered_absolute_value (&self->abs_info[axis_index],
                                  evdev_event->value);
 
       manette_backend_emit_unmapped_absolute_event (MANETTE_BACKEND (self), time,
-                                                    evdev_event->code, value);
+                                                    axis_index, value);
 
       if (self->mapping == NULL) {
         ManetteAxis axis = evdev_code_to_axis (evdev_event->code);
@@ -370,7 +371,7 @@ on_evdev_event (ManetteEvdevBackend *self,
                                          time, axis, value);
       } else {
         GSList *mapped = manette_map_absolute_event (self->mapping,
-                                                     evdev_event->code, value);
+                                                     axis_index, value);
 
         emit_mapped_events (self, time, mapped);
       }
